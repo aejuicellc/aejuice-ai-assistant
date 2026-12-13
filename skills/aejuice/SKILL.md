@@ -1,6 +1,6 @@
 ---
 name: aejuice
-description: Find, import, download and edit AEJuice animations, transitions, titles, effects and sound effects in After Effects, Premiere Pro or the AEJuice Standalone app through AEJuice Pack Manager, and change Pack Manager settings. Use when the user asks to find, add, import or download AEJuice items, edit an imported item (text, font, colors) or customize Pack Manager ("add a glitch transition", "import 3 lower thirds", "make the title say Hello in red", "download the whole pack", "hide trending").
+description: Find, import, download and edit AEJuice animations, transitions, titles, effects and sound effects in After Effects, Premiere Pro or the AEJuice Standalone app through AEJuice Pack Manager, run AEJuice AI tools (dubbing, noise removal, volume, AI music and sound effects) and change Pack Manager settings. Use when the user asks to find, add, import or download AEJuice items, edit an imported item (text, font, colors), dub, clean or generate audio, or customize Pack Manager ("add a glitch transition", "import 3 lower thirds", "make the title say Hello in red", "dub this to Spanish", "remove the background noise", "make 30 seconds of lofi music", "download the whole pack", "hide trending").
 ---
 
 # AEJuice Pack Manager
@@ -19,6 +19,8 @@ Premiere Pro: Window > Extensions > AEJuice Pack Manager 4, or the AEJuice Pack 
 - `get_item_controls` / `set_item_controls {changes}` - read and change the selected item: text, font, colors
   `[r,g,b]` 0-1, sliders, checkboxes. Matched by control name
 - `get_settings` / `update_settings {packManager, advanced}` - Pack Manager settings
+- `list_ai_tools` / `run_ai_tool {tool, settings}` - AEJuice AI tools: AI Dubbing, Remove Noise, Normalize Volume,
+  AI Music, AI Sound Effects in After Effects; AI Dubbing of a file in the Standalone app
 
 `host`: `ae`, `ppro` or `standalone`. Leave it empty when only one app is open.
 
@@ -40,6 +42,18 @@ Premiere Pro: Window > Extensions > AEJuice Pack Manager 4, or the AEJuice Pack 
 After `import_items`, wait until `import_status` says `running: false`; the new item is selected. `get_item_controls`,
 then `set_item_controls` with the control names it returned. Change only what the user asked. Something else selected:
 ask the user to select the item's layer (After Effects) or clip (Premiere Pro)
+
+## AI tools
+
+`list_ai_tools` first, then `run_ai_tool` with the settings it lists - the list depends on the app.
+- After Effects: the tools work on the selected layers, or the whole work area when nothing is selected - the audio is
+  already in the comp, never ask the user for a file unless they mention one
+- Standalone app (no Adobe needed): AI Dubbing of a file, pass its full path as `settings.file`. The dubbed audio is
+  saved and revealed, or added to EffectCraft / FilmCraft when Pack Manager is set to them. Path unknown: ask for it
+
+They spend the user's AEJuice AI credits: for long jobs (dubbing over 5 minutes) say the
+cost first. Dubbing takes about as long as the audio. Two languages = two `run_ai_tool` calls. Target language unknown:
+ask before dubbing
 
 ## Settings
 

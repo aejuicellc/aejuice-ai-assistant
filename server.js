@@ -8,6 +8,7 @@ import path from "node:path";
 
 const hostNames = { ae: "After Effects", ppro: "Premiere Pro", standalone: "Pack Manager Standalone" };
 const requestTimeoutMs = 60000;
+const aiToolTimeoutMs = 2 * 60 * 60 * 1000;
 
 function getDiscoveryFolder() {
   if (process.platform == "win32") {
@@ -31,12 +32,12 @@ function readInstances() {
   return instances;
 }
 
-async function callPackManager(instance, method, body) {
+async function callPackManager(instance, method, body, timeoutMs) {
   const response = await fetch("http://127.0.0.1:" + instance.port + "/" + method, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body == null ? {} : body),
-    signal: AbortSignal.timeout(requestTimeoutMs)
+    signal: AbortSignal.timeout(timeoutMs || requestTimeoutMs)
   });
   const text = await response.text();
   const json = text.length ? JSON.parse(text) : null;
@@ -217,6 +218,30 @@ server.registerTool("set_item_controls", {
 }, async function({ changes, host }) {
   const instance = await getInstance(host);
   return asText(await callPackManager(instance, "McpSetControls", { changes: changes }));
+});
+
+server.registerTool("list_ai_tools", {
+  title: "List AEJuice AI tools",
+  description: "AEJuice AI tools with their settings. After Effects: AI Dubbing, Remove Noise, Normalize Volume, AI Music, AI Sound Effects on the open comp. Standalone app (no Adobe needed): AI Dubbing of an audio or video file. Call before run_ai_tool",
+  inputSchema: { host: hostSchema },
+  annotations: { readOnlyHint: true }
+}, async function({ host }) {
+  const instance = await getInstance(host);
+  return asText(await callPackManager(instance, "McpListAiTools"));
+});
+
+server.registerTool("run_ai_tool", {
+  title: "Run an AEJuice AI tool",
+  description: "Run an AEJuice AI tool from list_ai_tools. In After Effects it works on the open comp: the selected layers, or the work area when nothing is selected. In the Standalone app pass settings.file, the full path of the audio or video file. Spends the user's AEJuice AI credits and can take minutes (dubbing about as long as the audio). Returns status done with the result, or failed with the reason",
+  inputSchema: {
+    tool: z.string().describe("Tool name exactly as returned by list_ai_tools, e.g. 'AI Dubbing'"),
+    settings: z.record(z.any()).optional().describe("Tool settings as listed by list_ai_tools, e.g. {\"language\": \"es\"}"),
+    host: hostSchema
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false }
+}, async function({ tool, settings, host }) {
+  const instance = await getInstance(host);
+  return asText(await callPackManager(instance, "McpRunAiTool", { tool: tool, settings: settings || {} }, aiToolTimeoutMs));
 });
 
 await server.connect(new StdioServerTransport());
