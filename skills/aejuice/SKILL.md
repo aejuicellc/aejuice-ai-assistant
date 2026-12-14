@@ -20,7 +20,7 @@ Premiere Pro: Window > Extensions > AEJuice Pack Manager 4, or the AEJuice Pack 
   `[r,g,b]` 0-1, sliders, checkboxes. Matched by control name
 - `get_settings` / `update_settings {packManager, advanced}` - Pack Manager settings
 - `list_ai_tools` / `run_ai_tool {tool, settings}` - AEJuice AI tools: AI Dubbing, Remove Noise, Normalize Volume,
-  AI Music, AI Sound Effects in After Effects; AI Dubbing of a file in the Standalone app
+  AI Music, AI Sound Effects in After Effects; AI Dubbing and Auto Captions of a file in the Standalone app
 
 `host`: `ae`, `ppro` or `standalone`. Leave it empty when only one app is open.
 
@@ -48,7 +48,8 @@ ask the user to select the item's layer (After Effects) or clip (Premiere Pro)
 `list_ai_tools` first, then `run_ai_tool` with the settings it lists - the list depends on the app.
 - After Effects: the tools work on the selected layers, or the whole work area when nothing is selected - the audio is
   already in the comp, never ask the user for a file unless they mention one
-- Standalone app (no Adobe needed): AI Dubbing of a file, pass its full path as `settings.file`. The dubbed audio is
+- Standalone app (no Adobe needed): AI Dubbing and Auto Captions of a file, pass its full path as `settings.file`.
+  Auto Captions makes an SRT, and for videos a new video with the captions burned in. The result is
   saved and revealed, or added to EffectCraft / FilmCraft when Pack Manager is set to them. Path unknown: ask for it
 
 They spend the user's AEJuice AI credits: for long jobs (dubbing over 5 minutes) say the
