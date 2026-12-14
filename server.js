@@ -222,7 +222,7 @@ server.registerTool("set_item_controls", {
 
 server.registerTool("list_ai_tools", {
   title: "List AEJuice AI tools",
-  description: "AEJuice AI tools with their settings. After Effects: AI Dubbing, Remove Noise, Normalize Volume, AI Music, AI Sound Effects on the open comp. Standalone app (no Adobe needed): AI Dubbing and Auto Captions (SRT, or a new video with the captions burned in) of an audio or video file. Call before run_ai_tool",
+  description: "AEJuice AI tools with their settings. After Effects: AI Dubbing, Remove Noise, Normalize Volume, AI Music, AI Sound Effects on the open comp. Standalone app (no Adobe needed): AI Dubbing and Auto Captions (SRT, or a new video with the captions burned in) of an audio or video file, and Audio Visualizer (image + audio to a video with bars moving to the sound, no AI credits). Call before run_ai_tool",
   inputSchema: { host: hostSchema },
   annotations: { readOnlyHint: true }
 }, async function({ host }) {
